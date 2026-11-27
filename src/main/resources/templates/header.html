@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodHub Navigation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<!-- Navigation Header -->
+<nav id="navbar" class="bg-gradient-to-r from-orange-900 to-orange-800 text-white sticky top-0 z-50 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
+        <div class="flex justify-between items-center">
+            <!-- Left: Website Name -->
+            <a href="/home" class="flex items-center space-x-3 cursor-pointer">
+                <i class="fas fa-utensils text-yellow-300 text-2xl"></i>
+                <h1 class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-yellow-300 to-yellow-400 bg-clip-text text-transparent">FoodHub</h1>
+            </a>
+
+            <!-- Right: Navigation + User Role + Logout -->
+            <div class="flex items-center space-x-2 sm:space-x-6">
+                <!-- Navigation Links -->
+                <div id="navLinks" class="hidden lg:flex items-center space-x-4 text-sm">
+                    <!-- Links will be dynamically inserted here -->
+                </div>
+
+                <!-- User Role Badge -->
+                <div id="roleBadge" class="flex items-center space-x-2 bg-orange-950 px-3 py-1.5 rounded-lg border border-yellow-300">
+                    <i id="roleIcon" class="fas fa-user text-yellow-300 text-sm"></i>
+                    <span id="roleText" class="text-gray-200 text-xs sm:text-sm font-medium hidden sm:inline">Guest</span>
+                </div>
+
+                <!-- Logout Button -->
+                <button id="logoutBtn" class="px-3 sm:px-4 py-1.5 bg-red-600 text-white rounded-lg hover:bg-red-700 transition font-semibold text-xs sm:text-sm flex items-center space-x-1">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span class="hidden sm:inline">Logout</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Demo Content -->
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h2 class="text-2xl font-bold text-gray-800 mb-4">Navigation Demo</h2>
+        <p class="text-gray-600 mb-4">Click the buttons below to see different navigation views:</p>
+
+        <div class="flex flex-wrap gap-4">
+            <button onclick="setUserRole('ADMIN')" class="px-6 py-3 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition">
+                <i class="fas fa-user-tie mr-2"></i>
+                Admin View
+            </button>
+            <button onclick="setUserRole('USER')" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                <i class="fas fa-user-circle mr-2"></i>
+                Customer View
+            </button>
+            <button onclick="setUserRole('GUEST')" class="px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition">
+                <i class="fas fa-user mr-2"></i>
+                Guest View
+            </button>
+        </div>
+
+        <div class="mt-6 p-4 bg-gray-50 rounded-lg">
+            <p class="text-sm text-gray-600">
+                <strong>Current Role:</strong> <span id="currentRole" class="font-semibold text-orange-600">Guest</span>
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Navigation configuration for different user roles
+    const navigationConfig = {
+        ADMIN: {
+            roleIcon: 'fas fa-user-tie',
+            roleText: 'Admin',
+            roleColor: 'text-gray-200',
+            links: [
+                { href: '/admin/dashboard', icon: 'fas fa-home', text: 'Dashboard' },
+                { href: '/orders/admin/all', icon: 'fas fa-boxes', text: 'Orders' },
+                { href: '/payments/admin/all', icon: 'fas fa-money-bill-wave', text: 'Payments' },
+                { href: '/refunds/admin/all', icon: 'fas fa-exchange-alt', text: 'Refunds' },
+                { href: '/products', icon: 'fas fa-apple-alt', text: 'Products' },
+                { href: '/feedbacks/feedback-dashboard', icon: 'fas fa-comments', text: 'Feedbacks' }
+            ]
+        },
+        USER: {
+            roleIcon: 'fas fa-user-circle',
+            roleText: 'Customer',
+            roleColor: 'text-blue-50',
+            links: [
+                { href: '/dashboard', icon: 'fas fa-home', text: 'Dashboard' },
+                { href: '/products/user/list', icon: 'fas fa-apple-alt', text: 'Browse Products' },
+                { href: '/cart', icon: 'fas fa-shopping-cart', text: 'Cart' },
+                { href: '/orders', icon: 'fas fa-boxes', text: 'My Orders' },
+                { href: '/payments/my', icon: 'fas fa-wallet', text: 'Payments' },
+                { href: '/refunds/my', icon: 'fas fa-undo-alt', text: 'Refunds' },
+                { href: '/profile', icon: 'fas fa-user-cog', text: 'Profile' }
+            ]
+        },
+        GUEST: {
+            roleIcon: 'fas fa-user',
+            roleText: 'Guest',
+            roleColor: 'text-purple-50',
+            links: [
+                { href: '/', icon: 'fas fa-home', text: 'Home' },
+                { href: '/products/user/list', icon: 'fas fa-apple-alt', text: 'Products' },
+                { href: '/cart', icon: 'fas fa-shopping-cart', text: 'Cart' },
+                { href: '/login', icon: 'fas fa-sign-in-alt', text: 'Login' }
+            ]
+        }
+    };
+
+    // Current user role - this would typically come from session/localStorage/API
+    let currentUserRole = 'GUEST';
+
+    function setUserRole(role) {
+        currentUserRole = role;
+        renderNavigation();
+        document.getElementById('currentRole').textContent = role;
+
+        // Store in localStorage (optional - for persistence)
+        localStorage.setItem('userRole', role);
+    }
+
+    function renderNavigation() {
+        const config = navigationConfig[currentUserRole];
+
+        // Update role badge
+        const roleIcon = document.getElementById('roleIcon');
+        const roleText = document.getElementById('roleText');
+        roleIcon.className = `${config.roleIcon} text-yellow-300 text-sm`;
+        roleText.textContent = config.roleText;
+        roleText.className = `${config.roleColor} text-xs sm:text-sm font-medium hidden sm:inline`;
+
+        // Update navigation links
+        const navLinks = document.getElementById('navLinks');
+        navLinks.innerHTML = config.links.map(link => `
+            <a href="${link.href}" class="hover:text-yellow-300 transition flex items-center space-x-1 px-3 py-2 rounded-lg hover:bg-orange-950">
+                <i class="${link.icon}"></i>
+                <span>${link.text}</span>
+            </a>
+        `).join('');
+    }
+
+    // Logout functionality
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+        if (confirm("Are you sure you want to logout?")) {
+            try {
+                const response = await fetch('/api/auth/logout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                if (response.ok) {
+                    // Clear stored role
+                    localStorage.removeItem('userRole');
+                    window.location.href = '/login';
+                } else {
+                    alert('Logout failed!');
+                }
+            } catch (error) {
+                console.error('Logout error:', error);
+                // For demo purposes, simulate logout
+                localStorage.removeItem('userRole');
+                alert('Logged out (demo mode)');
+                setUserRole('GUEST');
+            }
+        }
+    });
+
+    // Initialize navigation on page load
+    function initializeNavigation() {
+        // Try to get role from localStorage (or you could use an API call)
+        const storedRole = localStorage.getItem('userRole');
+        if (storedRole && navigationConfig[storedRole]) {
+            currentUserRole = storedRole;
+            document.getElementById('currentRole').textContent = storedRole;
+        }
+        renderNavigation();
+    }
+
+    // Initialize on page load
+    initializeNavigation();
+</script>
+
+</body>
+</html>
